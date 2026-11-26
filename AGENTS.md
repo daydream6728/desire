@@ -130,7 +130,7 @@ or skill asks for before pushing or opening a pull request.
 without asking, once every check and approval its base branch requires has passed and nothing waits
 on an agent ([`OPERATIONS.md`](OPERATIONS.md#merging)).
 
-Before merging an item it did not open, a session reads the item's `WORK/` note and the day PR's
+Before merging an item it did not open, a session reads the item's `WORK/` note and each day PR's
 comments since the item's last push: USER's word there to leave it or not to merge wins, and the
 session asks USER. A session that hears USER say to leave an item writes it in that item's note
 the same turn.
