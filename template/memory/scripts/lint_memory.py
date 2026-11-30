@@ -8,6 +8,7 @@ Run from the memory clone, with `config.env` filled in (Python 3.10+):
     python scripts/lint_memory.py --github         # also compare notes with GitHub
     python scripts/lint_memory.py --external-links # also fetch HTTP links
     python -m unittest discover -s tests -v
+    python -m unittest discover -s .agents/skills/sweep -p 'test_*.py'
 
 Findings print as `file:line: rule: explanation`. Exit 0 means every requested check
 passed, 1 a violation, 2 an incomplete audit (an unreadable file or repository, an auth,
