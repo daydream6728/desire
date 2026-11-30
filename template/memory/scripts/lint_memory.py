@@ -39,8 +39,9 @@ deleting its note. Whether prose is true, or a board line cross-cutting, stays a
 question; approvals, threads, `waiting` issues and the day PR stay the sweep's.
 
 An existing clone upgrades by copying, from desire's `main`, `scripts/lint_memory.py`,
-`tests/test_lint_memory.py`, `requirements-lint.txt` and `.github/workflows/lint.yml` to
-the same paths, then running the commands above.
+`tests/test_lint_memory.py`, `.agents/skills/sweep/sweep.py`, which this script imports,
+`.agents/skills/sweep/test_sweep.py`, `requirements-lint.txt` and
+`.github/workflows/lint.yml` to the same paths, then running the commands above.
 """
 import argparse
 from collections import Counter
