@@ -77,7 +77,7 @@ class Parse(unittest.TestCase):
                          [("A.md", "-", 2, "-- only once"), ("A.md", "+", 2, "++ acme/x#3")])
 
     def test_leaks_skip_the_changelog(self):
-        changes = [("CHANGELOG.md", "+", 1, "acme"), ("README.md", "+", 2, "acme/x")]
+        changes = [("CHANGELOG/2026-11-05-x.md", "+", 1, "acme"), ("README.md", "+", 2, "acme/x")]
         found = list(rules_diff.leaks(changes, ["acme"], []))
         self.assertEqual(len(found), 1)
         self.assertTrue(found[0].startswith("README.md:2"))
@@ -110,7 +110,7 @@ class Parse(unittest.TestCase):
 
     def test_the_changelog_does_not_keep_a_name(self):
         changes = [("AGENTS.md", "-", 3, "Run `old_name` first."),
-                   ("CHANGELOG.md", "+", 5, "**Rule** — `old_name` is gone.")]
+                   ("CHANGELOG/2026-11-05-x.md", "+", 1, "**Rule** — `old_name` is gone.")]
         self.assertEqual(rules_diff.removed_names(changes)["AGENTS.md"], {"old_name"})
 
 
@@ -118,24 +118,31 @@ class Changelog(unittest.TestCase):
     """Reasons outside quotes, and an entry under today's top heading."""
 
     def test_causal_outside_quotes(self):
-        changes = [("CHANGELOG.md", "+", 1, "**Rule** — x, so that y."),
-                   ("CHANGELOG.md", "+", 2, 'USER: *"do it because"*. Ruling: #3.'),
-                   ("CHANGELOG.md", "+", 3, "reads every PR since its last turn"),
-                   ("CHANGELOG.md", "+", 4, "a gate, since it failed")]
+        changes = [("CHANGELOG/2026-11-05-x.md", "+", 1, "**Rule** — x, so that y."),
+                   ("CHANGELOG/2026-11-05-x.md", "+", 2, 'USER: *"do it because"*. Ruling: #3.'),
+                   ("CHANGELOG/2026-11-05-x.md", "+", 3, "reads every PR since its last turn"),
+                   ("CHANGELOG/2026-11-05-x.md", "+", 4, "a gate, since it failed")]
         found = list(rules_diff.causal(changes))
         self.assertEqual([f.split(":")[1] for f in found], ["1", "4"])
 
     def test_entry(self):
-        text = "# Changelog\n\n## 2026-11-05\n\n**Rule** (`AGENTS.md`) — x.\n\n## 2026-10-01\n"
-        good = [("CHANGELOG.md", "+", 5, "**Rule** (`AGENTS.md`) — x.")]
-        self.assertEqual(rules_diff.entry(good, text, "2026-11-05"), [])
-        self.assertEqual(len(rules_diff.entry(good, text, "2026-11-06")), 1)
-        early = [("CHANGELOG.md", "+", 2, "**Rule** — x.")]
-        self.assertEqual(len(rules_diff.entry(early, text, "2026-11-05")), 1)
-        late = [("CHANGELOG.md", "+", 8, "plain line")]
-        self.assertEqual(len(rules_diff.entry(late, text, "2026-11-05")), 2)
-        self.assertEqual(rules_diff.entry([("AGENTS.md", "+", 1, "x")], "", "d"),
-                         ["rule files changed and CHANGELOG.md gained no entry"])
+        path = "CHANGELOG/2026-11-05-rule.md"
+        good = [("AGENTS.md", "+", 1, "x"), (path, "+", 1, "**Rule** (`AGENTS.md`) — x.")]
+        texts = {path: "**Rule** (`AGENTS.md`) — x.\n"}
+        self.assertEqual(rules_diff.entry(good, {path}, texts, "2026-11-05"), [])
+        self.assertEqual(rules_diff.entry(good, {path}, texts, "2026-11-06"),
+                         [f"{path} is not dated 2026-11-06"])
+        plain = {path: "plain line\n"}
+        self.assertEqual(rules_diff.entry(good, {path}, plain, "2026-11-05"),
+                         [f"{path} does not open on a bold rule"])
+        self.assertEqual(rules_diff.entry([("AGENTS.md", "+", 1, "x")], set(), {}, "d"),
+                         ["rule files changed and CHANGELOG/ gained no entry"])
+
+    def test_an_old_entry_edited_is_flagged(self):
+        old = "CHANGELOG/2026-10-01-old.md"
+        changes = [(old, "+", 3, "more"), ("CHANGELOG/README.md", "+", 2, "x")]
+        self.assertEqual(rules_diff.entry(changes, set(), {}, "2026-11-05"),
+                         [f"{old} edited: an entry is a new file"])
 
 
 class Config(unittest.TestCase):
@@ -202,6 +209,19 @@ class Run(unittest.TestCase):
         self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "drop")
         code, out = self.run_main("main~1")
         self.assertIn("`helper` left a file and is still in README.md", out)
+
+    def test_an_added_entry_file_is_the_entry(self):
+        root = pathlib.Path(self.folder)
+        day = subprocess.run(["git", "-C", self.folder, "log", "-1", "--format=%cs"],
+                             capture_output=True, text=True).stdout.strip()
+        (root / "CHANGELOG").mkdir()
+        (root / "CHANGELOG" / f"{day}-rule.md").write_text("**Rule** (`AGENTS.md`) — x.\n")
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "add", ".")
+        self.git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "entry")
+        code, out = self.run_main("main~2")
+        self.assertNotIn("changelog entry", out)
+        code, out = self.run_main("main~2", "--head", "main~1")
+        self.assertIn("rule files changed and CHANGELOG/ gained no entry", out)
 
     def test_allow(self):
         code, out = self.run_main("main~1", "--allow", "widgets")

@@ -84,7 +84,7 @@ else
   log "no AGENTS_SIGNING_KEY in env — commits stay unsigned"
 fi
 
-# Timed self check-ins: denied here per AGENTS.md, see CHANGELOG.md for why.
+# Timed self check-ins: denied here per AGENTS.md, see CHANGELOG/ for why.
 deny='["mcp__claude-code-remote__send_later","mcp__claude-code-remote__create_trigger","mcp__claude-code-remote__update_trigger","mcp__claude-code-remote__fire_trigger","ScheduleWakeup","CronCreate"]'
 settings="$HOME/.claude/settings.json"
 mkdir -p "$HOME/.claude"
