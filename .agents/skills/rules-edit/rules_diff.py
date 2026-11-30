@@ -226,7 +226,7 @@ def entry(changes, new, texts, day):
     edited = sorted({p for p, _, _, _ in changes if logged(p) and p not in new
                      and ENTRY.match(p)})
     notes = [f"{p} edited: an entry is a new file" for p in edited]
-    entries = sorted(p for p in new if logged(p))
+    entries = sorted(p for p in new if logged(p) and p != f"{CHANGELOG}/README.md")
     if not entries:
         return notes + (["rule files changed and CHANGELOG/ gained no entry"] if rules else [])
     for path in entries:
@@ -272,7 +272,7 @@ def check(repo, base, head, setup, allow):
     try:
         advice += report("old names", list(survivors(repo, head, removed_names(changes), texts)))
         day = git(repo, "log", "-1", "--format=%cs", head).strip()
-        new = set(git(repo, "diff", "--name-only", "--diff-filter=A", span).split())
+        new = set(git(repo, "diff", "--name-only", "--no-renames", "--diff-filter=A", span).split())
         advice += report("changelog entry", entry(changes, new, texts, day))
     except Unread as error:
         advice += [f"n/a: {error}"]

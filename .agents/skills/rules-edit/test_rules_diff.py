@@ -135,6 +135,8 @@ class Changelog(unittest.TestCase):
         plain = {path: "plain line\n"}
         self.assertEqual(rules_diff.entry(good, {path}, plain, "2026-11-05"),
                          [f"{path} does not open on a bold rule"])
+        intro = "CHANGELOG/README.md"
+        self.assertEqual(rules_diff.entry(good, {path, intro}, texts, "2026-11-05"), [])
         self.assertEqual(rules_diff.entry([("AGENTS.md", "+", 1, "x")], set(), {}, "d"),
                          ["rule files changed and CHANGELOG/ gained no entry"])
 
