@@ -208,6 +208,16 @@ class Identity(unittest.TestCase):
             self.assertEqual(sorted(added[git("rev-parse", "HEAD")]), sorted([
                 ("TODO.md", "++ bar"), ("TODO.md", "> see owner/memory#3"),
                 ("a b.md", "x\fowner/memory#4")]))
+            base = git("rev-parse", "HEAD")
+            git("checkout", "-q", "-b", "side", "HEAD~1")
+            todo.write_text("side\n")
+            git("commit", "-q", "-am", "side")
+            git("checkout", "-q", "-")
+            subprocess.run(["git", "-C", tmp, "merge", "-q", "side"], capture_output=True)
+            todo.write_text("resolved owner/memory#5\n")
+            git("commit", "-q", "-am", "merge")
+            merged = post_check.additions(tmp, f"{base}..HEAD")[git("rev-parse", "HEAD")]
+            self.assertIn(("TODO.md", "resolved owner/memory#5"), merged)
             with self.assertRaises(post_check.Unread):
                 post_check.additions(tmp, "nope..HEAD")
 

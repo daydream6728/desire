@@ -231,10 +231,12 @@ def commits(repo_dir, span):
 
 
 def additions(repo_dir, span):
-    """{sha: [(path, line)]} of the lines each commit in `span` adds."""
+    """{sha: [(path, line)]} of the lines each commit in `span` adds, a merge
+    the lines its resolution adds, as stored, not as a textconv shows them."""
     out = subprocess.run(
         ["git", "-C", repo_dir, "log", "-p", "-U0", "--no-color", "--no-renames",
-         "--no-ext-diff", "--format=%x1e%H", span],
+         "--no-ext-diff", "--no-textconv", "--diff-merges=remerge",
+         "--format=%x1e%H", span],
         capture_output=True, text=True, errors="replace", check=False)
     if out.returncode:
         raise Unread((out.stderr.strip().splitlines() or ["git"])[0])
