@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check a DESIRE_REPO branch's diff against its base before it is pushed:
 installation values from config.env in added lines are findings; causal words
-in the changelog, new comments, dropped clauses and names that outlive their
-removal are advisories.
+in the changelog, a missing or edited `CHANGELOG/` entry, new comments, dropped
+clauses and names that outlive their removal are advisories.
 
 Usage: rules_diff.py <base-ref> [--head REF] [--repo DIR] [--config FILE]
                      [--allow WORD ...]
@@ -16,7 +16,8 @@ import re
 import subprocess
 import sys
 
-CHANGELOG = "CHANGELOG.md"
+CHANGELOG = "CHANGELOG"
+ENTRY = re.compile(r"^CHANGELOG/(\d{4}-\d{2}-\d{2})-[\w-]+\.md$")
 CAUSAL = re.compile(r"\b(because|so that|to avoid|which is why|in order to)\b"
                     r"|(?:^|[,;(—–]\s*)(since)\b", re.I)
 QUOTE = re.compile(r"\*\"[^\"]*\"\*|\*\"[^\"]*$|^[^\"]*\"\*")
@@ -25,9 +26,13 @@ TICKED = re.compile(r"`([A-Za-z_][\w./-]{2,})`")
 DEF = re.compile(r"^\s*(?:def\s+(\w+)|class\s+(\w+))")
 COMMENTED = (".py", ".sh", ".yml", ".yaml")
 NEW = re.compile(r"\b(never|rather than|instead of|no longer)\b", re.I)
-HEADING = re.compile(r"^## (\d{4}-\d{2}-\d{2})\s*$")
 STOP = {"a", "an", "the", "of", "to", "in", "on", "and", "or", "is", "it", "its", "be",
         "by", "for", "as", "at", "that", "this", "with", "from", "when", "what"}
+
+
+def logged(path):
+    """Whether a path is in the changelog folder."""
+    return bool(path) and path.startswith(CHANGELOG + "/")
 
 
 class Unread(Exception):
@@ -116,14 +121,14 @@ def generic(lines, always, names):
 def leaks(changes, always, names):
     """Added lines outside the changelog that name an installation value."""
     for path, sign, number, text in changes:
-        if sign == "+" and path != CHANGELOG and (found := hits(text, always, names)):
+        if sign == "+" and not logged(path) and (found := hits(text, always, names)):
             yield f"{path}:{number}: names {', '.join(found)}: {text.strip()[:90]}"
 
 
 def causal(changes):
     """Added changelog lines giving a reason, quotes left out."""
     for path, sign, number, text in changes:
-        if sign == "+" and path == CHANGELOG and (m := CAUSAL.search(QUOTE.sub("", text))):
+        if sign == "+" and logged(path) and (m := CAUSAL.search(QUOTE.sub("", text))):
             yield f"{path}:{number}: \"{m.group(1) or m.group(2)}\" gives a reason: {text.strip()[:80]}"
 
 
@@ -139,7 +144,7 @@ def comments(changes):
 def asserted(changes):
     """Added rule lines with a never, rather than, instead of or no longer."""
     for path, sign, number, text in changes:
-        if sign == "+" and path.endswith(".md") and path != CHANGELOG \
+        if sign == "+" and path.endswith(".md") and not logged(path) \
                 and (m := NEW.search(text)):
             yield f"{path}:{number}: \"{text[m.start():].strip()[:80]}\""
 
@@ -170,7 +175,7 @@ def dropped(changes, said, deleted):
     """Removed only/every/never/unless/once clauses no sentence at the head says:
     the keyword and the two words after it that matter, together."""
     for path, text in blocks(changes, "-", deleted):
-        if not path.endswith(".md") or path == CHANGELOG:
+        if not path.endswith(".md") or logged(path):
             continue
         for sentence in re.split(r"[.;:!?](?:\s|$)", text):
             for match in CLAUSE.finditer(sentence):
@@ -195,7 +200,7 @@ def named(text):
 
 def removed_names(changes):
     """Per file, the names its removed lines carry that no added line does."""
-    added = set().union(*[named(t) for p, s, _, t in changes if s == "+" and p != CHANGELOG])
+    added = set().union(*[named(t) for p, s, _, t in changes if s == "+" and not logged(p)])
     found = {}
     for path, sign, _, text in changes:
         if sign == "-":
@@ -214,22 +219,23 @@ def survivors(repo, head, removed, texts):
             yield f"`{name.rstrip('(')}` left a file and is still in {', '.join(places)}"
 
 
-def entry(changes, text, day):
-    """Whether the changelog gained a bold entry under its top heading, dated `day`."""
-    added = [(n, t) for p, s, n, t in changes if p == CHANGELOG and s == "+"]
-    rules = [p for p, s, _, _ in changes if p and p.endswith(".md") and p != CHANGELOG]
-    if not added:
-        return ["rule files changed and CHANGELOG.md gained no entry"] if rules else []
-    lines = text.splitlines()
-    tops = [i + 1 for i, line in enumerate(lines) if HEADING.match(line)]
-    notes = []
-    if not tops or HEADING.match(lines[tops[0] - 1]).group(1) != day:
-        notes.append(f"CHANGELOG.md's top heading is not ## {day}")
-    end = tops[1] if len(tops) > 1 else len(lines) + 1
-    if tops and any(not tops[0] <= n < end for n, _ in added):
-        notes.append("CHANGELOG.md gained lines outside its top dated section")
-    if not any(t.startswith("**") for _, t in added):
-        notes.append("CHANGELOG.md gained no line starting with a bold rule")
+def entry(changes, new, texts, day):
+    """Whether the changelog gained a new entry file dated `day` that opens on a
+    bold rule, and edited no entry it already had. `new` holds the added paths."""
+    rules = [p for p, s, _, _ in changes if p and p.endswith(".md") and not logged(p)]
+    edited = sorted({p for p, _, _, _ in changes if logged(p) and p not in new
+                     and ENTRY.match(p)})
+    notes = [f"{p} edited: an entry is a new file" for p in edited]
+    entries = sorted(p for p in new if logged(p) and p != f"{CHANGELOG}/README.md")
+    if not entries:
+        return notes + (["rule files changed and CHANGELOG/ gained no entry"] if rules else [])
+    for path in entries:
+        if not (m := ENTRY.match(path)):
+            notes.append(f"{path} is not named CHANGELOG/YYYY-MM-DD-<slug>.md")
+        elif m.group(1) != day:
+            notes.append(f"{path} is not dated {day}")
+        if not texts.get(path, "").startswith("**"):
+            notes.append(f"{path} does not open on a bold rule")
     return notes
 
 
@@ -266,7 +272,8 @@ def check(repo, base, head, setup, allow):
     try:
         advice += report("old names", list(survivors(repo, head, removed_names(changes), texts)))
         day = git(repo, "log", "-1", "--format=%cs", head).strip()
-        advice += report("changelog entry", entry(changes, texts.get(CHANGELOG, ""), day))
+        new = set(git(repo, "diff", "--name-only", "--no-renames", "--diff-filter=A", span).split())
+        advice += report("changelog entry", entry(changes, new, texts, day))
     except Unread as error:
         advice += [f"n/a: {error}"]
         failed = True
