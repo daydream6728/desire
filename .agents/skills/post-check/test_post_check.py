@@ -198,11 +198,16 @@ class Identity(unittest.TestCase):
             todo.write_text("old line\n")
             git("add", ".")
             git("commit", "-q", "-m", "base")
-            todo.write_text("> see owner/memory#3\n++ kept\n")
-            git("commit", "-q", "-am", "clean message")
+            todo.write_text("-- old\n")
+            git("commit", "-q", "-am", "dashes")
+            todo.write_text("++ bar\n> see owner/memory#3\n")
+            (pathlib.Path(tmp) / "a b.md").write_text("x\fowner/memory#4\n")
+            git("add", ".")
+            git("commit", "-q", "-m", "clean message")
             added = post_check.additions(tmp, "HEAD~1..HEAD")
-            self.assertEqual(added, {git("rev-parse", "HEAD"): [
-                ("TODO.md", "> see owner/memory#3"), ("TODO.md", "++ kept")]})
+            self.assertEqual(sorted(added[git("rev-parse", "HEAD")]), sorted([
+                ("TODO.md", "++ bar"), ("TODO.md", "> see owner/memory#3"),
+                ("a b.md", "x\fowner/memory#4")]))
             with self.assertRaises(post_check.Unread):
                 post_check.additions(tmp, "nope..HEAD")
 

@@ -240,14 +240,18 @@ def additions(repo_dir, span):
         raise Unread((out.stderr.strip().splitlines() or ["git"])[0])
     added = {}
     for entry in out.stdout.split("\x1e")[1:]:
-        sha, *patch = entry.splitlines()
-        path, lines, before = None, added.setdefault(sha, []), ""
+        sha, *patch = entry.split("\n")
+        path, lines, header = None, added.setdefault(sha, []), False
         for line in patch:
-            if line.startswith("+++ ") and before.startswith("--- "):
-                path = line[6:] if line.startswith("+++ b/") else None
-            elif line.startswith("+") and path:
+            if line.startswith("diff --git "):
+                path, header = None, True
+            elif header and line.startswith("+++ "):
+                name = line[4:].rstrip("\t").strip('"')
+                path = None if name == "/dev/null" else name.removeprefix("b/")
+            elif line.startswith("@@"):
+                header = False
+            elif not header and line.startswith("+") and path:
                 lines.append((path, line[1:]))
-            before = line
     return added
 
 
@@ -348,7 +352,7 @@ def check(args, setup, text):
             if not (setup.get("AGENT") and setup.get("AGENT_EMAIL")):
                 raise Unread("AGENT or AGENT_EMAIL is not in config.env")
             entries = commits(args.repo_dir, args.range)
-            added = additions(args.repo_dir, args.range)
+            added = additions(args.repo_dir, args.range) if public is not False else {}
         except Unread as error:
             print(f"commits: n/a ({error})")
             complete = False
