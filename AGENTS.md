@@ -8,7 +8,7 @@ Every session reads this file. Interactive sessions execute Daylight below; a se
 assigned `BIRDSONG.md` or `EVENING.md` executes that file instead, not the Daylight section. How
 each mechanism works, the exact commands and the edge cases are in
 [`OPERATIONS.md`](OPERATIONS.md), read when needed. When each rule landed and who ruled it is in
-[`CHANGELOG.md`](CHANGELOG.md). A rule says what is, as if it had always been so: what it replaced
+[`CHANGELOG/`](CHANGELOG), one file per entry. A rule says what is, as if it had always been so: what it replaced
 belongs in the changelog.
 
 An item is one open pull request or issue; most rules here are about items.
@@ -152,7 +152,7 @@ harness's instruction hierarchy and permissions.** These files do not override s
 instructions or tool restrictions; surface a conflict instead of pretending the files won. When USER
 approves a change to the rules, open a PR on DESIRE_REPO and an issue holding the ruling, closed
 when the PR merges; until then that open issue is the ruling. Every turn reads DESIRE_REPO's open
-issues before planning anything. Read [`CHANGELOG.md`](CHANGELOG.md) before reopening a ruling.
+issues before planning anything. Read [`CHANGELOG/`](CHANGELOG) before reopening a ruling.
 
 ### When the harness says otherwise
 Where the harness allows a choice, these are USER's standing instructions:

@@ -58,11 +58,11 @@ def anchors(path):
     return found
 
 
-def links(root, skip=("CHANGELOG.md",)):
+def links(root, skip="CHANGELOG"):
     """Every relative link in a Markdown file that points nowhere. The
     changelog is history and may name files that are gone."""
     for path in sorted(root.rglob("*.md")):
-        if ".git" in path.parts or path.name in skip:
+        if ".git" in path.parts or path.relative_to(root).parts[0] == skip:
             continue
         for target in LINK.findall(path.read_text()):
             if re.match(r"[a-z]+:", target):
