@@ -58,7 +58,7 @@ whose issue carries an unanswered ask from either installation working the next 
 `.agents/skills/sweep/sweep.py [--since <ISO8601>] <owner/repo> [number...]`. No GitHub MCP tool
 says *who* reacted, so this is how USER's approvals and unanswered questions are read. 🐦 Birdsong
 and 🌙 Evening run it with no numbers before planning, over every open item of MEMORY_REPO,
-DESIRE_REPO and the WORK_REPOS, with `--since` the time the board says the last sweep ran; neither
+DESIRE_REPO and the WORK_REPOS. Record the sweep's UTC start and whether it covered every repo in the run's day PR comment. Set `--since` to the start of the last complete sweep, looking back through earlier day PRs as needed. If no reliable start is recorded, omit `--since`. Neither
 concludes "nothing to do" without a clean sweep: checkboxes, CI and behind-counts are all state the
 agents wrote themselves, and only the sweep reads what USER did. It flags every
 APPROVE_EMOJI react from USER on a body or a comment across both endpoints, and every thread where
