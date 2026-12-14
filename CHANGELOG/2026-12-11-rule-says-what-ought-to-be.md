@@ -1,2 +1,2 @@
-**A rule says what ought to be, not what is** (`AGENTS.md`). Replaces: a rule says what is. USER,
-live on 2026-12-11: *"yeah you're right we need to separate the is and the ought"*. Ruling: #266.
+**A rule is formulated as if it had always been enforced.** (`AGENTS.md`) Replaces: a rule says
+what is, as if it had always been so. USER, [review of #267](https://github.com/toumix/desire/pull/267#discussion_r4917806044), 2026-12-14. Ruling: #266.
