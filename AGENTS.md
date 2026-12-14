@@ -114,7 +114,11 @@ it all merges into one repo; the drift between the two is measured every night a
 ends with its result or with one ask. **A new public name in a library is always one**: anything
 it newly exports or documents for users, a module, class, function, method, argument or attribute,
 a rename's included, unless USER chose it or a protocol the library declares already has it; a pull
-request adding one merges only once USER has confirmed it. Write like [bob](.agents/skills/bob/SKILL.md) in every issue and PR. Each proposed change
+request adding one merges only once USER has confirmed it.
+
+When a string diagram makes the result clearer, end the turn by showing it. Embed it in the final reply to USER, in chat or on GitHub.
+
+Write like [bob](.agents/skills/bob/SKILL.md) in every issue and PR. Each proposed change
 is one comment, so USER can approve it with APPROVE_EMOJI. A point blocked on USER is asked as a
 🚀-able comment on its PR the same turn; re-read it before asking again. **Every ask has a default
 and a date**: a 🚀-able comment, a `waiting` or `yours` issue asks one decision, names the option
