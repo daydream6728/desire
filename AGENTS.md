@@ -106,7 +106,9 @@ it all merges into one repo; the drift between the two is measured every night a
 
 ## Issues and asks
 **USER is asked only for design decisions**, one at a time: no turn proposes a batch, and a session
-ends with its result or with one ask. Write like [bob](.agents/skills/bob/SKILL.md) in every issue and PR. Each proposed change
+ends with its result or with one ask. **A turn ends by showing a diagram whenever one makes its
+result clearer**: architecture, a flow, a state machine, a timeline, a dependency graph, a chart of
+numbers. A short factual answer a picture adds nothing to needs none. Write like [bob](.agents/skills/bob/SKILL.md) in every issue and PR. Each proposed change
 is one comment, so USER can approve it with APPROVE_EMOJI. A point blocked on USER is asked as a
 🚀-able comment on its PR the same turn; re-read it before asking again. **Every ask has a default
 and a date**: a 🚀-able comment, a `waiting` or `yours` issue asks one decision, names the option
