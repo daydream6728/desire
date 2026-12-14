@@ -8,7 +8,7 @@ both the prompts and the tooling read it from here.
 
 What is where:
 
-- [`WORK/<repo>/<number>.md`](WORK) — one note per item, shaped by
+- [`WORK/<owner>/<repo>/<number>.md`](WORK) — one note per item, shaped by
   [`WORK/TEMPLATE.md`](WORK/TEMPLATE.md).
 - [`README.md`](README.md) — the board, updated in place, its rules at its top.
 - [`OTHERS/<person>.md`](OTHERS) — one note per collaborator, shaped by

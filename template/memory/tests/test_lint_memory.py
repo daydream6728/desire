@@ -37,7 +37,7 @@ class AuditTest(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.write("WORK/project/1.md", NOTE)
+        self.write("WORK/owner/project/1.md", NOTE)
 
     def write(self, path, text):
         target = self.root / path
@@ -69,20 +69,20 @@ class AuditTest(unittest.TestCase):
         self.assertTrue(any("board-length" in f for f in self.audit().findings))
 
     def test_fields_empty_duplicate_and_live_state(self):
-        self.write("WORK/project/1.md", NOTE.replace("- **needs** nothing", "- **needs**\n- **needs** nothing\n- **state** open"))
+        self.write("WORK/owner/project/1.md", NOTE.replace("- **needs** nothing", "- **needs**\n- **needs** nothing\n- **state** open"))
         findings = self.audit().findings
         self.assertTrue(any("empty-field" in f for f in findings))
         self.assertTrue(any("note-fields" in f for f in findings))
 
     def test_invalid_dates_log_order_and_limit(self):
-        self.write("WORK/project/1.md", NOTE.replace("read 2026-01-01", "read 2026-02-30") + "- **2026-02-01 Evening** updated\n" * 6)
+        self.write("WORK/owner/project/1.md", NOTE.replace("read 2026-01-01", "read 2026-02-30") + "- **2026-02-01 Evening** updated\n" * 6)
         findings = self.audit().findings
         for rule in ("read-date", "log-order", "note-log"):
             self.assertTrue(any(rule in f for f in findings), findings)
 
     def test_paths_and_unknown_repositories(self):
-        self.write("WORK/unknown/02.md", NOTE)
-        self.write("WORK/unknown/2.md", NOTE)
+        self.write("WORK/owner/unknown/02.md", NOTE)
+        self.write("WORK/owner/unknown/2.md", NOTE)
         findings = self.audit().findings
         for rule in ("note-path", "note-repo", "note-title"):
             self.assertTrue(any(rule in f for f in findings))
@@ -150,9 +150,9 @@ class AuditTest(unittest.TestCase):
         self.assertIn("docs/b.md", errors.getvalue())
 
     def test_sync_missing_closed_stale_authored_adopted_and_cross_cites(self):
-        self.write("WORK/project/1.md", NOTE + "\nother#3 https://github.com/owner/other/issues/5\n")
-        self.write("WORK/project/2.md", NOTE.replace("project#1", "project#2"))
-        self.write("WORK/project/6.md", NOTE.replace("project#1", "project#6"))
+        self.write("WORK/owner/project/1.md", NOTE + "\nother#3 https://github.com/owner/other/issues/5\n")
+        self.write("WORK/owner/project/2.md", NOTE.replace("project#1", "project#2"))
+        self.write("WORK/owner/project/6.md", NOTE.replace("project#1", "project#6"))
         audit = self.audit()
         audit.github(lambda repo, path: [item(1, updated="2026-01-02T00:00:00Z"), item(2), item(7, author="bot"), item(8, pr=False)]
                      if repo.endswith("project") else [item(3), item(4), item(5), item(99)])
@@ -164,14 +164,23 @@ class AuditTest(unittest.TestCase):
         self.assertEqual(audit.incomplete, [])
 
     def test_legacy_read_date_still_checks_freshness(self):
-        self.write("WORK/project/1.md", NOTE.replace("- **whose**", "- **state**"))
+        self.write("WORK/owner/project/1.md", NOTE.replace("- **whose**", "- **state**"))
         audit = self.audit()
         audit.github(lambda repo, path: [item(1, updated="2026-01-02T00:00:00Z")])
         self.assertTrue(any("stale-note" in f for f in audit.findings))
 
-    def test_ambiguous_repo_names_fail(self):
-        with self.assertRaisesRegex(ValueError, "ambiguous"):
-            lint.Audit(self.root, {**SETUP, "WORK_REPOS": ["first/project", "second/project"]})
+    def test_one_name_under_two_owners_keeps_two_notes(self):
+        self.write("WORK/first/project/5.md", NOTE.replace("project#1", "project#5"))
+        self.write("WORK/second/project/5.md", NOTE.replace("project#1", "second/project#5"))
+        self.write("WORK/owner/project/1.md", NOTE + "\nproject#6\n")
+        audit = lint.Audit(self.root, {**SETUP, "WORK_REPOS": ["first/project", "second/project", "owner/other"]})
+        audit.local()
+        self.assertFalse(any("note-" in f for f in audit.findings if "/5.md" in f), audit.findings)
+        audit.github(lambda repo, path: [item(5, updated="2026-01-02T00:00:00Z" if repo == "first/project" else "2026-01-01T00:00:00Z"), item(6)])
+        findings = "\n".join(audit.findings)
+        self.assertIn("WORK/first/project/5.md:1: stale-note", findings)
+        self.assertNotIn("WORK/second/project/5.md:1: stale-note", findings)
+        self.assertNotIn("6.md:1: missing-note", findings)
 
     def test_unreadable_repo_is_not_closed_notes(self):
         audit = self.audit()
@@ -180,8 +189,8 @@ class AuditTest(unittest.TestCase):
         self.assertFalse(any("closed-note" in f for f in audit.findings))
 
     def test_unreadable_note_is_not_missing(self):
-        self.write("WORK/project/1.md", "placeholder")
-        (self.root / "WORK/project/1.md").write_bytes(b"\xff")
+        self.write("WORK/owner/project/1.md", "placeholder")
+        (self.root / "WORK/owner/project/1.md").write_bytes(b"\xff")
         audit = self.audit()
         audit.local()
         audit.github(lambda repo, path: [item(1, author="bot")] if repo == "owner/project" else [])
@@ -189,13 +198,13 @@ class AuditTest(unittest.TestCase):
 
     def test_read_date_on_a_wrapped_line(self):
         for indent in ("  ", "\t", " "):
-            self.write("WORK/project/1.md", NOTE.replace(" · read ", f"\n{indent}wrapped · read "))
+            self.write("WORK/owner/project/1.md", NOTE.replace(" · read ", f"\n{indent}wrapped · read "))
             audit = self.audit()
             self.assertFalse(any("read-date" in f for f in audit.findings), (indent, audit.findings))
 
     def test_memory_repo_notes_are_allowed(self):
-        self.write("WORK/memory/1.md", NOTE.replace("project#1", "memory#1"))
-        audit = lint.Audit(self.root, {**SETUP, "MEMORY_REPO": "owner/memory"})
+        self.write("WORK/owner/notes/1.md", NOTE.replace("project#1", "notes#1"))
+        audit = lint.Audit(self.root, {**SETUP, "MEMORY_REPO": "owner/notes"})
         audit.local()
         self.assertFalse(any("note-repo" in f for f in audit.findings), audit.findings)
 

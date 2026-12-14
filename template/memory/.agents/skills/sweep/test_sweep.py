@@ -226,6 +226,36 @@ class MemoryClone(unittest.TestCase):
         self.assertIsNone(sweep.memory_clone())
 
 
+class Uncharted(unittest.TestCase):
+    """A note's directory is its repository's owner and name, so one number in
+    two repositories that share a name is two notes, each read on its own."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = pathlib.Path(directory.name)
+        note = self.root / "WORK" / "one" / "lib" / "5.md"
+        note.parent.mkdir(parents=True)
+        note.write_text("# lib#5 — a note\n\n- **whose** ours · read 2026-01-02\n")
+        self.setup = {"WORK_REPOS": ["one/lib", "two/lib"],
+                      "MEMORY_REPO": "someone/notes", "AGENT": "bot"}
+        for name, value in (("memory_clone", lambda: self.root),
+                            ("on_day_branch", lambda root, setup: None),
+                            ("get", lambda repo, path: [{
+                                "number": 5, "updated_at": "2026-01-01T00:00:00Z",
+                                "user": {"login": "bot"}, "pull_request": {}}])):
+            original = getattr(sweep, name)
+            setattr(sweep, name, value)
+            self.addCleanup(setattr, sweep, name, original)
+
+    def test_the_same_number_under_two_owners_is_two_notes(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(sweep.uncharted("one/lib", self.setup, {}), [])
+            self.assertEqual(sweep.uncharted("two/lib", self.setup, {}), [
+                "two/lib#5 has no WORK/two/lib/5.md, so nothing says where"
+                " it stands: https://github.com/two/lib/issues/5"])
+
+
 class Config(unittest.TestCase):
     """`config.env` is the one file naming USER, AGENT and the repos, so a
     malformed line raises rather than parsing to a key nobody reads."""
