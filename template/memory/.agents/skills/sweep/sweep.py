@@ -2,7 +2,7 @@
 """Sweep open PRs and issues for USER signal the pipeline has not acted on:
 bodies and threads where USER spoke last, APPROVE_EMOJI reacts from USER, the
 issues closed inside the window, MEMORY_REPO's open-PR count, and whether
-every open item of a WORK_REPO that needs one has its `WORK/<repo>/<number>.md` note in MEMORY_REPO, and AGENT's commits GitHub does
+every open item of a WORK_REPO that needs one has its `WORK/<owner>/<repo>/<number>.md` note in MEMORY_REPO, and AGENT's commits GitHub does
 not read as verified on the open pull requests of MEMORY_REPO and DESIRE_REPO. A
 finding is marked 👀 when the pipeline has reacted to say it received it. config.env is the ground truth for
 USER, the repos and the emoji, and it sits at the root of this clone;
@@ -361,7 +361,7 @@ READ = re.compile(r"\bread (\d{4}-\d{2}-\d{2})")
 CITE = re.compile(r"([\w./-]*)#(\d+)")
 
 
-def cited(texts, repo=None):
+def cited(texts, repo=None, bare=True):
     """Every `#<number>` an existing note mentions, bare or qualified by the
     note's own `repo`, as `discopy#803` or `discopy/discopy#803`. Forming a
     view on one item pulls in what it references, which is how an issue earns
@@ -369,8 +369,9 @@ def cited(texts, repo=None):
     ruling names the issue, and that issue is then in play. A number
     qualified by another repository, `desire#162`, `rel-int/optyx#16` or
     `other/discopy#803`, is that repository's item; a slash alone is a list,
-    `#21/#23`."""
-    own = {"", repo, repo.split("/")[-1]} if repo else {""}
+    `#21/#23`. With `bare` false, another WORK_REPO shares the name, so only
+    `#<number>` and `owner/name#<number>` are the note's own."""
+    own = {"", repo} | ({repo.split("/")[-1]} if bare else set()) if repo else {""}
     return {int(number) for text in texts
             for prefix, number in CITE.findall(text)
             if prefix.strip("/") in own}
@@ -384,7 +385,9 @@ def required(repo, items, texts, setup):
     adopted = setup.get("ADOPTED_PRS", {}).get(repo, [])
     ours = {item["number"] for item in items if "pull_request" in item and (
         item["user"]["login"] == setup["AGENT"] or item["number"] in adopted)}
-    return ours | (cited(texts, repo) & {item["number"] for item in items})
+    name = repo.split("/")[-1]
+    bare = [r.split("/")[-1] for r in setup.get("WORK_REPOS", [])].count(name) <= 1
+    return ours | (cited(texts, repo, bare) & {item["number"] for item in items})
 
 
 def memory_clone():
@@ -427,7 +430,7 @@ def on_day_branch(root, setup):
 
 
 def uncharted(repo, setup, cache):
-    """What `WORK/<repo>/` and the repo's open items say about each other.
+    """What `WORK/<owner>/<repo>/` and the repo's open items say about each other.
 
     A note is **required** for each of our own open pull requests and for
     every open item an existing note cites — forming a view on one item is
@@ -445,8 +448,7 @@ def uncharted(repo, setup, cache):
               file=sys.stderr)
         return []
     on_day_branch(root, setup)
-    name = repo.split("/")[-1]
-    directory = root / "WORK" / name
+    directory = root / "WORK" / repo
     files = {int(note.stem): note for note in directory.glob("*.md")
              if note.stem.isdigit()} if directory.is_dir() else {}
     texts = {number: note.read_text() for number, note in files.items()}
@@ -463,11 +465,11 @@ def uncharted(repo, setup, cache):
     missing, _ = notes(set(files), want)
     _, orphan = notes(set(files), set(updated))  # open at all, not required
     link = f"https://github.com/{repo}/issues/"
-    return [f"{repo}#{number} has no WORK/{name}/{number}.md, so nothing says"
+    return [f"{repo}#{number} has no WORK/{repo}/{number}.md, so nothing says"
             f" where it stands: {link}{number}" for number in missing
-            ] + [f"{repo}: WORK/{name}/{number}.md outlived its item, which is"
+            ] + [f"{repo}: WORK/{repo}/{number}.md outlived its item, which is"
                  f" closed — delete it: {link}{number}" for number in orphan
-            ] + [f"{repo}: WORK/{name}/{number}.md was read {read[number]} and"
+            ] + [f"{repo}: WORK/{repo}/{number}.md was read {read[number]} and"
                  f" {number} moved since, so it may be stale: {link}{number}"
                  for number in stale(read, updated)]
 

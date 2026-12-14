@@ -78,7 +78,7 @@ memory, discarded on merge: what should outlive it goes in a file or an issue. T
 [`OPERATIONS.md`](OPERATIONS.md#the-day-pr).
 
 ## One file per open item
-`WORK/<repo>/<number>.md` says what one item is for, what moves it, what it collides with, and the
+`WORK/<owner>/<repo>/<number>.md` says what one item is for, what moves it, what it collides with, and the
 last few turns that touched it. It holds what GitHub cannot say; state, checks and sizes are read
 live. A note exists for every item an agent works on: our own pull requests, every item a session
 touched, and every item an existing note cites. The turn that sees the item merged or closed
@@ -169,7 +169,7 @@ Where the harness allows a choice, these are USER's standing instructions:
 unforgeably them: they authorize approvals and new tasks. A session runs in this order:
 
 1. **Find the focus**: the issue or pull request it was given, sometimes several, or an issue it
-   writes for USER to file. Its `WORK/<repo>/<number>.md` in MEMORY_REPO says where it stands and who
+   writes for USER to file. Its `WORK/<owner>/<repo>/<number>.md` in MEMORY_REPO says where it stands and who
    touched it last; the day PR's comments say what the other agents are doing.
 2. **Design with USER**, starting from 🐦 Birdsong's plan. An ambiguous instruction is a question,
    not a task. The [`brief`](.agents/skills/brief/SKILL.md) skill turns USER's intent into a

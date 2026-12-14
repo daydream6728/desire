@@ -17,7 +17,8 @@ rate-limit or network failure); findings collected before it are still printed.
 Offline checks, from the WORK template and DESIRE_REPO's Memory and One file per open
 item sections, which stay authoritative:
 - the board stays under 200 lines;
-- a note is `WORK/<configured repo name>/<number>.md` and its title names that item;
+- a note is `WORK/<owner>/<repo>/<number>.md` for a configured repo, and its title names that
+  item as `<repo>#<number>` or `<owner>/<repo>#<number>`;
 - its fields are exactly `whose`, `does`, `needs`, `touches`, `blocks`, in order, each
   answered, with a valid, non-future `read YYYY-MM-DD` on `whose`;
 - its log has one to five dated turns, newest first, each naming who and what;
@@ -143,16 +144,14 @@ class Audit:
         self.root, self.setup = root.resolve(), setup
         self.findings, self.incomplete, self.unreadable = [], [], set()
         self.texts, self.notes, self.urls = {}, {}, {}
-        self.repos = {}
+        self.repos = []
         if not setup.get("AGENT") or not setup.get("WORK_REPOS"):
             raise ValueError("config.env must set AGENT and nonempty WORK_REPOS")
         for repo in setup["WORK_REPOS"]:
             if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
                 raise ValueError(f"invalid WORK_REPOS entry: {repo!r}")
-            name = repo.split("/")[-1]
-            if name in self.repos and self.repos[name] != repo:
-                raise ValueError(f"ambiguous WORK directory {name}: {self.repos[name]}, {repo}")
-            self.repos[name] = repo
+            if repo not in self.repos:
+                self.repos.append(repo)
 
     def add(self, path, line, rule, message):
         self.findings.append(f"{path}:{line}: {rule}: {message}")
@@ -182,14 +181,14 @@ class Audit:
                 self.link(relative, number, url)
 
     def note(self, path, lines):
-        if len(path.parts) != 3 or not re.fullmatch(r"[1-9]\d*\.md", path.name):
-            self.add(path, 1, "note-path", "expected WORK/<repo>/<positive number>.md")
+        if len(path.parts) != 4 or not re.fullmatch(r"[1-9]\d*\.md", path.name):
+            self.add(path, 1, "note-path", "expected WORK/<owner>/<repo>/<positive number>.md")
             return
-        name, number = path.parts[1], int(path.stem)
-        memory = str(self.setup.get("MEMORY_REPO") or "").split("/")[-1]
-        if name not in self.repos and name != memory:
+        owner, name, number = path.parts[1], path.parts[2], int(path.stem)
+        repo = f"{owner}/{name}"
+        if repo not in self.repos and repo != self.setup.get("MEMORY_REPO"):
             self.add(path, 1, "note-repo", "repository is absent from WORK_REPOS and MEMORY_REPO")
-        expected = rf"# {re.escape(name)}#{number} — \S"
+        expected = rf"# (?:{re.escape(owner)}/)?{re.escape(name)}#{number} — \S"
         if not lines or not re.match(expected, lines[0]):
             self.add(path, 1, "note-title", f"expected '# {name}#{number} — <summary>'")
         fields = [(i, m.group(1), m.group(2) + wrapped(lines, i))
@@ -209,7 +208,7 @@ class Audit:
         # Legacy notes still get freshness checks while their shape is flagged.
         legacy = sweep.READ.search("\n".join(lines))
         sync_day = day or (legacy.group(1) if legacy and valid_date(legacy.group(1)) else None)
-        self.notes[(name, number)] = (path, sync_day)
+        self.notes[(repo, number)] = (path, sync_day)
         logs = [(i, m) for i, line in enumerate(lines, 1) if (m := LOG.match(line))]
         if not 1 <= len(logs) <= 5:
             self.add(path, 1, "note-log", f"keep the last 1–5 turns (found {len(logs)})")
@@ -252,26 +251,29 @@ class Audit:
     def github(self, get):
         """Full open-item lists: closed notes, missing required notes, freshness."""
         all_texts = [text for path, text in self.texts.items() if path.parts[0] == "WORK"]
-        for name, repo in self.repos.items():
+        names = [repo.split("/")[-1] for repo in self.repos]
+        for repo in self.repos:
+            name = repo.split("/")[-1]
+            prefixes = {repo} | ({name} if names.count(name) == 1 else set())
             try:
                 items = get(repo, "issues?state=open")
             except (OSError, ValueError) as error:
                 self.incomplete.append(f"{repo}: GitHub unreadable: {error}")
                 continue
             opened = {item["number"]: item for item in items}
-            texts = [text for path, text in self.texts.items() if path.parts[:2] == ("WORK", name)]
+            texts = [text for path, text in self.texts.items() if path.parts[:3] == ("WORK", *repo.split("/"))]
             required = sweep.required(repo, items, texts, self.setup)
             # References across directories also require notes, including full URLs.
             for text in all_texts:
                 required |= {int(n) for prefix, n in sweep.CITE.findall(text)
-                             if prefix.strip("/") in {name, repo} and int(n) in opened}
+                             if prefix.strip("/") in prefixes and int(n) in opened}
                 required |= {int(n) for owner_repo, n in ITEM_URL.findall(text)
                              if owner_repo == repo and int(n) in opened}
             for number in sorted(required):
-                if (name, number) not in self.notes and Path(f"WORK/{name}/{number}.md") not in self.unreadable:
-                    self.add(f"WORK/{name}/{number}.md", 1, "missing-note", f"open authored/adopted/cited item requires a note: {opened[number]['html_url']}")
+                if (repo, number) not in self.notes and Path(f"WORK/{repo}/{number}.md") not in self.unreadable:
+                    self.add(f"WORK/{repo}/{number}.md", 1, "missing-note", f"open authored/adopted/cited item requires a note: {opened[number]['html_url']}")
             for (note_repo, number), (path, day) in self.notes.items():
-                if note_repo != name:
+                if note_repo != repo:
                     continue
                 if number not in opened:
                     self.add(path, 1, "closed-note", "item is no longer open; delete its note after checking GitHub")

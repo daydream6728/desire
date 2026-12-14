@@ -118,9 +118,10 @@ The memory linter checks note structure and links offline, with optional live Gi
 comparison. Installation, commands and rule coverage are in
 the docstring of
 [`template/memory/scripts/lint_memory.py`](template/memory/scripts/lint_memory.py).
-- One writer per file, one file per item, written by the turn that did the work. `<repo>` is the
-  repository name alone and `<number>` is GitHub's, which numbers issues and pull requests in one
-  space (`WORK/discopy/489.md`).
+- One writer per file, one file per item, written by the turn that did the work. `<owner>/<repo>` is
+  the repository as GitHub names it and `<number>` is GitHub's, which numbers issues and pull
+  requests in one space (`WORK/octo/lib/489.md`). The title names the item
+  `<repo>#<number>` or `<owner>/<repo>#<number>`.
 - An open item with no note is printed by the sweep as context only. A closed item's note is
   deleted, archiving nothing: what a merged PR did is in `main`, what a closed one was is on
   GitHub.
