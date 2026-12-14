@@ -150,7 +150,8 @@ class Audit:
         for repo in setup["WORK_REPOS"]:
             if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
                 raise ValueError(f"invalid WORK_REPOS entry: {repo!r}")
-            self.repos.append(repo)
+            if repo not in self.repos:
+                self.repos.append(repo)
 
     def add(self, path, line, rule, message):
         self.findings.append(f"{path}:{line}: {rule}: {message}")

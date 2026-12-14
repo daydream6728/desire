@@ -170,17 +170,22 @@ class AuditTest(unittest.TestCase):
         self.assertTrue(any("stale-note" in f for f in audit.findings))
 
     def test_one_name_under_two_owners_keeps_two_notes(self):
-        self.write("WORK/first/project/5.md", NOTE.replace("project#1", "project#5"))
+        self.write("WORK/first/project/5.md", NOTE.replace("project#1", "project#5") + "\nproject#7 and #8\n")
         self.write("WORK/second/project/5.md", NOTE.replace("project#1", "second/project#5"))
         self.write("WORK/owner/project/1.md", NOTE + "\nproject#6\n")
         audit = lint.Audit(self.root, {**SETUP, "WORK_REPOS": ["first/project", "second/project", "owner/other"]})
         audit.local()
         self.assertFalse(any("note-" in f for f in audit.findings if "/5.md" in f), audit.findings)
-        audit.github(lambda repo, path: [item(5, updated="2026-01-02T00:00:00Z" if repo == "first/project" else "2026-01-01T00:00:00Z"), item(6)])
+        audit = lint.Audit(self.root, {**SETUP, "WORK_REPOS": ["first/project", "second/project", "first/project", "owner/other"]})
+        audit.local()
+        self.assertEqual(audit.repos, ["first/project", "second/project", "owner/other"])
+        audit.github(lambda repo, path: [item(5, updated="2026-01-02T00:00:00Z" if repo == "first/project" else "2026-01-01T00:00:00Z"), item(6), item(7), item(8)])
         findings = "\n".join(audit.findings)
         self.assertIn("WORK/first/project/5.md:1: stale-note", findings)
         self.assertNotIn("WORK/second/project/5.md:1: stale-note", findings)
         self.assertNotIn("6.md:1: missing-note", findings)
+        self.assertNotIn("7.md:1: missing-note", findings)
+        self.assertIn("WORK/first/project/8.md:1: missing-note", findings)
 
     def test_unreadable_repo_is_not_closed_notes(self):
         audit = self.audit()
