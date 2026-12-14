@@ -132,6 +132,9 @@ the docstring of
 - `OTHERS/<person>.md` records what they own, what they have landed and what of theirs touches the
   work we do; a `WORK/` note records the one item.
 
+## Claiming work
+Push one commit replacing `[ ]` in `TODO.md` with `[WIP] @<session>-<yyyy-MM-dd HH:mm>` in UTC. To reclaim a lapsed box, push a commit replacing the old marker with a fresh one. See [Changing work](AGENTS.md#changing-work) for expiry and local exceptions.
+
 ## Issues and asks
 - A blocker recorded only in a note or on the board has not been asked: it is asked on its PR.
 - An ask's 48 hours run from its own comment. Any comment or react of USER's on the item
