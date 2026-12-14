@@ -112,7 +112,8 @@ a rename's included, unless USER chose it or a protocol the library declares alr
 request adding one merges only once USER has confirmed it.
 
 **A turn ends by showing a diagram whenever one makes its result clearer**: architecture, a flow,
-a state machine, a timeline, a dependency graph, a chart of numbers. A short factual answer needs none.
+a state machine, a timeline, a dependency graph, a chart of numbers. In any phase, embed it in the
+final reply to USER, whether in chat or on GitHub. A short factual answer needs none.
 
 Write like [bob](.agents/skills/bob/SKILL.md) in every issue and PR. Each proposed change
 is one comment, so USER can approve it with APPROVE_EMOJI. A point blocked on USER is asked as a
