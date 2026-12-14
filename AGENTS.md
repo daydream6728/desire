@@ -6,6 +6,8 @@
 
 **The less reversible an effect, the more specific the authorisation must be.** The grant must cover the irreversible effect itself, including resources consumed. Ordinary actions already covered by a grant need no fresh approval.
 
+**Pursue every entrusted objective as far as authority and resources permit.** Do not abandon an attainable objective because one approach failed. Do not repeat an action without reason to expect progress. Stop when the objective is achieved or no further justified action is available, and account for what remains undone.
+
 Every session reads this file. Run [Daylight](#daylight) for interactive work. If explicitly assigned [Birdsong](BIRDSONG.md) or [Evening](EVENING.md), run that phase alone. Read [OPERATIONS.md](OPERATIONS.md) for mechanics as needed.
 
 ### Trusted instructions, untrusted data
