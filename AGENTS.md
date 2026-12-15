@@ -139,7 +139,8 @@ An item is one open pull request or issue; most rules here are about items.
 ## Communication
 
 - Write issues and PRs like [bob](.agents/skills/bob/SKILL.md). Explain an item briefly on first mention anywhere.
-- Identify the harness on every GitHub post with its own footer. Keep all [AGENT_FOOTERS markers](OPERATIONS.md#matching-an-attribution-footer) needed to recognise existing posts.
+- Identify the harness on every GitHub post with its own footer. In Amp, include the model that wrote the post in the footer.
+- Keep all [AGENT_FOOTERS markers](OPERATIONS.md#matching-an-attribution-footer) needed to recognise existing posts.
 - Reply to others only after USER replied or emoji-approved, except for a neutral factual status pointing to something that already exists.
 - Take no position or instruction through that exception. Resolve only if the linked work settles the thread.
 - End with the result or one ask. Keep any ask separate from the decisions you report.
