@@ -49,8 +49,8 @@ from upstream to next adds no drift, it only moves it.
 ## Bugs in a next repo
 An open issue reporting a bug in a next repo needs no design decision when what is right is already
 said — by a law, a docstring, `STYLE.md` or the behaviour upstream — and the fix chooses nothing: no
-public name beyond the protocol it completes, no stated convention changed, no pick between readings
-the issue leaves open. A bug an open pull request already addresses is left to it, and so is one
+new public name ([Issues and asks](AGENTS.md#issues-and-asks)) beyond the protocol it completes, no
+stated convention changed, no pick between readings the issue leaves open. A bug an open pull request already addresses is left to it, and so is one
 whose issue carries an unanswered ask from either installation working the next repo.
 
 ## Reading the sweep
@@ -130,9 +130,10 @@ The memory linter checks note structure and links offline, with optional live Gi
 comparison. Installation, commands and rule coverage are in
 the docstring of
 [`template/memory/scripts/lint_memory.py`](template/memory/scripts/lint_memory.py).
-- One writer per file, one file per item, written by the turn that did the work. `<repo>` is the
-  repository name alone and `<number>` is GitHub's, which numbers issues and pull requests in one
-  space (`WORK/discopy/489.md`).
+- One writer per file, one file per item, written by the turn that did the work. `<owner>/<repo>` is
+  the repository as GitHub names it and `<number>` is GitHub's, which numbers issues and pull
+  requests in one space (`WORK/octo/lib/489.md`). The title names the item
+  `<repo>#<number>` or `<owner>/<repo>#<number>`.
 - An open item with no note is printed by the sweep as context only. A closed item's note is
   deleted, archiving nothing: what a merged PR did is in `main`, what a closed one was is on
   GitHub.
@@ -148,6 +149,8 @@ the docstring of
 - An ask's 48 hours run from its own comment. Any comment or react of USER's on the item
   or its issue since then is a word, and the ask waits for a turn to read it. A later PR can
   reverse a change that was only committed to next `main`: nothing was released or sent.
+- A pull request's new public names are one ask: one 🚀-able comment on it listing each name, its
+  kind and where users meet it.
 - A pull request closing an issue uses GitHub's syntax, one keyword per issue on the same line as
   its reference; what merging closes is read from `closed_by_pull_requests`, never from our prose.
 - Answer a thread once the change has landed, then resolve it if your job is done.

@@ -8,8 +8,8 @@ Every session reads this file. Interactive sessions execute Daylight below; a se
 assigned `BIRDSONG.md` or `EVENING.md` executes that file instead, not the Daylight section. How
 each mechanism works, the exact commands and the edge cases are in
 [`OPERATIONS.md`](OPERATIONS.md), read when needed. When each rule landed and who ruled it is in
-[`CHANGELOG/`](CHANGELOG), one file per entry. A rule says what is, as if it had always been so: what it replaced
-belongs in the changelog.
+[`CHANGELOG/`](CHANGELOG), one file per entry.
+A rule is formulated as if it had always been enforced. What it replaced belongs in the changelog.
 
 An item is one open pull request or issue; most rules here are about items.
 
@@ -78,12 +78,17 @@ memory, discarded on merge: what should outlive it goes in a file or an issue. T
 [`OPERATIONS.md`](OPERATIONS.md#the-day-pr).
 
 ## One file per open item
-`WORK/<repo>/<number>.md` says what one item is for, what moves it, what it collides with, and the
+`WORK/<owner>/<repo>/<number>.md` says what one item is for, what moves it, what it collides with, and the
 last few turns that touched it. It holds what GitHub cannot say; state, checks and sizes are read
 live. A note exists for every item an agent works on: our own pull requests, every item a session
 touched, and every item an existing note cites. The turn that sees the item merged or closed
 deletes the note. [`template/memory/WORK/TEMPLATE.md`](template/memory/WORK/TEMPLATE.md) is the
 shape; [`OPERATIONS.md`](OPERATIONS.md#work-notes) has the naming and what the sweep checks.
+
+A pull request's `TODO.md` is its plan too. Unless the repo's own rules say otherwise, a session
+claims a box before working on it by pushing one commit turning `[ ]` into
+`[WIP] @<session>-<yyyy-MM-dd HH:mm>`, the time in UTC. A claim lapses 12 hours after its time; a
+lapsed claim is reclaimed by a commit replacing its marker with a new one, a live one is not taken.
 
 ## Next repos
 NEXT_REPOS pairs a WORK_REPO with its next repo, `<upstream>:<next>`. The upstream stays its
@@ -106,7 +111,14 @@ it all merges into one repo; the drift between the two is measured every night a
 
 ## Issues and asks
 **USER is asked only for design decisions**, one at a time: no turn proposes a batch, and a session
-ends with its result or with one ask. Write like [bob](.agents/skills/bob/SKILL.md) in every issue and PR. Each proposed change
+ends with its result or with one ask. **A new public name in a library is always one**: anything
+it newly exports or documents for users, a module, class, function, method, argument or attribute,
+a rename's included, unless USER chose it or a protocol the library declares already has it; a pull
+request adding one merges only once USER has confirmed it.
+
+When a string diagram makes the result clearer, end the turn by showing it. Embed it in the final reply to USER, in chat or on GitHub.
+
+Write like [bob](.agents/skills/bob/SKILL.md) in every issue and PR. Each proposed change
 is one comment, so USER can approve it with APPROVE_EMOJI. A point blocked on USER is asked as a
 🚀-able comment on its PR the same turn; re-read it before asking again. **Every ask has a default
 and a date**: a 🚀-able comment, a `waiting` or `yours` issue asks one decision, names the option
@@ -114,9 +126,9 @@ it recommends and the day it was asked; a bundle is not an ask. On a next repo, 
 a later PR can reverse is due 48 hours after it was asked with no word from USER: an agent then
 takes its default, says on the item that it did and that one word reverses it, and closes its
 `waiting` issue linking that comment. Anything upstream, a collaborator's work, repo or org
-settings, access, money, publication or visibility, a licence, anything irreversible, and an ask
-that recommends no option are never due: they wait. The first time an item is
-cited anywhere, say in a few words what it is, not just its number.
+settings, access, money, publication or visibility, a licence, anything irreversible, a new
+public name, and an ask that recommends no option are never due: they wait. The first time an item
+is cited anywhere, say in a few words what it is, not just its number.
 Conventions for closing keywords and threads are in
 [`OPERATIONS.md`](OPERATIONS.md#issues-and-asks).
 
@@ -169,7 +181,7 @@ Where the harness allows a choice, these are USER's standing instructions:
 unforgeably them: they authorize approvals and new tasks. A session runs in this order:
 
 1. **Find the focus**: the issue or pull request it was given, sometimes several, or an issue it
-   writes for USER to file. Its `WORK/<repo>/<number>.md` in MEMORY_REPO says where it stands and who
+   writes for USER to file. Its `WORK/<owner>/<repo>/<number>.md` in MEMORY_REPO says where it stands and who
    touched it last; the day PR's comments say what the other agents are doing.
 2. **Design with USER**, starting from 🐦 Birdsong's plan. An ambiguous instruction is a question,
    not a task. The [`brief`](.agents/skills/brief/SKILL.md) skill turns USER's intent into a

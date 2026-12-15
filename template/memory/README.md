@@ -5,7 +5,7 @@ than one item. **Under 200 lines, never appended to**: a turn that would push
 it over drops the oldest section instead of adding one.
 
 Four things do not belong here. **No line is about a single item**: that is the item's own
-[`WORK/<repo>/<number>.md`](WORK), and `lint.py --memory` reports a line naming exactly one. A convention or a ruling is an open issue on DESIRE_REPO. Turn
+[`WORK/<owner>/<repo>/<number>.md`](WORK), and `lint.py --memory` reports a line naming exactly one. A convention or a ruling is an open issue on DESIRE_REPO. Turn
 narration — anything carrying a timestamp and an agent name — is a comment on the day PR. What
 waits on USER is an open `yours` or `waiting` issue on this repo.
 

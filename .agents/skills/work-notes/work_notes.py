@@ -27,7 +27,7 @@ TIMEOUT = 30
 DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 SINCE = re.compile(r"\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})?)?")
 ITEM = re.compile(r"^- \*\*(.+?)\*\*")
-TITLE = re.compile(r"^# ([\w.-]+)#(\d+) — \S")
+TITLE = re.compile(r"^# ((?:[\w.-]+/)?[\w.-]+)#(\d+) — \S")
 READ = re.compile(r"\bread \d{4}-\d{2}-\d{2}\b")
 DAY_TITLE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 MERGEABLE = r"`(?:clean|dirty|unstable|behind|blocked|mergeable|conflicting)`"
@@ -116,8 +116,8 @@ def search(agent, repo, since):
 
 
 def note_path(root, repo, number):
-    """WORK/<repository name>/<number>.md under `root`."""
-    return root / "WORK" / repo.split("/")[-1] / f"{number}.md"
+    """WORK/<owner>/<repo>/<number>.md under `root`."""
+    return root / "WORK" / repo / f"{number}.md"
 
 
 def day_pr(repo, item, setup):
@@ -183,13 +183,15 @@ def live_state(line, in_log):
 
 
 def lint_note(repo, number, text, fields):
-    """Every way one note departs from the template's shape."""
+    """Every way one note departs from the template's shape. `repo` is
+    `owner/name`; the title names it as `name#N` or `owner/name#N`."""
     title, got, log = parse(text)
     findings = []
     match = TITLE.match(title)
+    name = repo.split("/")[-1]
     if not match:
-        findings.append(f"title is not '# {repo}#{number} — ...'")
-    elif (match.group(1), match.group(2)) != (repo, str(number)):
+        findings.append(f"title is not '# {name}#{number} — ...'")
+    elif match.group(1) not in (name, repo) or match.group(2) != str(number):
         findings.append(f"title names {match.group(1)}#{match.group(2)}")
     labels = [label for label, _ in got]
     if labels != fields:
@@ -213,16 +215,18 @@ def lint_note(repo, number, text, fields):
 
 
 def lint(root, template):
-    """Findings over every WORK/<repo>/<number>.md under `root`."""
+    """Findings over every WORK/<owner>/<repo>/<number>.md under `root`."""
     fields = template_fields(template.read_text())
     if not (root / "WORK").is_dir():
         raise FileNotFoundError(f"no WORK/ in {root}")
     out = []
-    for path in sorted((root / "WORK").glob("*/*.md")):
+    for path in sorted((root / "WORK").glob("*/*/*.md")):
         if not path.stem.isdigit():
             continue
-        for finding in lint_note(path.parent.name, path.stem, path.read_text(), fields):
-            out.append(f"WORK/{path.parent.name}/{path.name}: {finding}")
+        where = path.relative_to(root).as_posix()
+        repo = f"{path.parent.parent.name}/{path.parent.name}"
+        for finding in lint_note(repo, path.stem, path.read_text(), fields):
+            out.append(f"{where}: {finding}")
     return out
 
 
@@ -265,7 +269,7 @@ def touched(root, setup, since):
             finding = touched_finding(item, text, since_day)
             if finding:
                 findings.append(f"{repo}#{item['number']}: {finding} "
-                                f"(WORK/{path.parent.name}/{path.name})")
+                                f"(WORK/{repo}/{path.name})")
     print("\n".join(findings) or ("incomplete" if incomplete else "clean"))
     print("\nDay-PR comment:")
     print("\n".join(skeleton(rows)) or "(nothing touched)")
