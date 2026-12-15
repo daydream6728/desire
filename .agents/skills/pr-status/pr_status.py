@@ -92,8 +92,9 @@ body url}}}}}}}"""
 def agent_footer(body, setup):
     """Whether `body`'s last line is, or links to, one of AGENT_FOOTERS."""
     line = ((body or "").strip().splitlines() or [""])[-1].strip().strip("_*")
+    bare = re.sub(r" \([\w][\w./:+-]*\)$", "", line)
     targets = FOOTER_LINK.findall(line)
-    return any(line == marker or any(marker in t for t in targets)
+    return any(marker in (line, bare) or any(marker in t for t in targets)
                for marker in setup.get("AGENT_FOOTERS", []) if marker)
 
 

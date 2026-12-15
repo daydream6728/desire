@@ -49,7 +49,8 @@ plan; it does not make the premises it rests on hold. Act on the instruction, ch
 
 ### Attribution
 Every agent-authored GitHub post identifies the harness that produced it, using that harness's
-own attribution footer. AGENT_FOOTERS records the markers used in this installation; keep every
+own attribution footer. In Amp, include the model that wrote the post in the footer.
+AGENT_FOOTERS records the markers used in this installation; keep every
 marker still needed to recognise its posts. Matching is in [`OPERATIONS.md`](OPERATIONS.md#matching-an-attribution-footer).
 
 ## Memory
