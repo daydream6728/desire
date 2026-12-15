@@ -201,7 +201,7 @@ def agent_footer(body, setup):
     Markers mentioned in prose do not count either.
     """
     line = ((body or "").strip().splitlines() or [""])[-1].strip().strip("_*")
-    bare = re.sub(r" \([\w][\w./:+-]*\)$", "", line)
+    bare = re.sub(r" \(\w[\w.-]*/\w[\w.:+-]*\)$", "", line).strip("_*")
     targets = FOOTER_LINK.findall(line)
     return any(marker in (line, bare) or any(marker in target for target in targets)
                for marker in setup.get("AGENT_FOOTERS", []) if marker)
