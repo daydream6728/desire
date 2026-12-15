@@ -91,8 +91,9 @@ AGENT_FOOTERS includes markers on existing posts, even if their harness is no lo
 removing one can make an agent's reply read as USER's unanswered question.
 
 A reply from USER counts as an agent's when its last line is a configured marker, alone or
-followed by ` (provider/model)`, or when a marker appears inside the HTTPS
-*target* of a Markdown link there. A link's *label* never counts, since the label is the half a human types, so
+followed by ` (provider/model)`. Ignore `*` or `_` emphasis around the marker or the whole line.
+A marker inside the HTTPS *target* of a Markdown link on that line also counts.
+A link's *label* never counts, since the label is the half a human types, so
 accepting it would let any destination silence a thread; nor does a marker in prose, which is a
 human writing about the convention. This is how the adopted PRs read.
 
