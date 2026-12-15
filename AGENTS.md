@@ -53,10 +53,11 @@ An item is one open pull request or issue; most rules here are about items.
 
 ### Public names
 
-- A new public library name requires USER’s confirmation before merge, even if easy to rename.
+- **Confirmation of new public library names blocks only the merge.**
+- Pick sensible working names, finish the implementation and open the PR without waiting for naming input.
+- Ask USER to confirm the names in [one comment on the PR](OPERATIONS.md#issues-and-asks). Wait for confirmation before merging.
 - Include renames and newly exported or documented modules, classes, functions, methods, arguments and attributes.
 - Exempt names USER chose or a protocol the library declares already supplies.
-- Group one PR’s names in [one ask](OPERATIONS.md#issues-and-asks).
 
 ### Timed defaults
 
@@ -102,7 +103,7 @@ An item is one open pull request or issue; most rules here are about items.
 - Other authors bring their own PRs upstream. Agents do not merge them into next.
 - Fix [open next bugs](OPERATIONS.md#bugs-in-a-next-repo) there without asking, whoever reported them.
 - Leave existing fixes and unanswered asks from either installation alone.
-- Ask once on the issue when a design decision is needed.
+- Ask once on the issue for other design decisions. For names, follow [Public names](#public-names).
 
 ## Memory and handoffs
 

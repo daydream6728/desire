@@ -47,10 +47,10 @@ and docs, reported with its trend: lines landed on next against lines merged ups
 from upstream to next adds no drift, it only moves it.
 
 ## Bugs in a next repo
-An open issue reporting a bug in a next repo needs no design decision when what is right is already
-said — by a law, a docstring, `STYLE.md` or the behaviour upstream — and the fix chooses nothing: no
-new public name ([Issues and asks](AGENTS.md#issues-and-asks)) beyond the protocol it completes, no
-stated convention changed, no pick between readings the issue leaves open. A bug an open pull request already addresses is left to it, and so is one
+Implement a next-repo bug fix without asking when a law, docstring, `STYLE.md` or upstream
+behaviour settles the fix. Ask first if the fix changes a stated convention or requires choosing
+between competing interpretations. Handle [public names](AGENTS.md#public-names) on the PR.
+A bug an open pull request already addresses is left to it, and so is one
 whose issue carries an unanswered ask from either installation working the next repo.
 
 ## Reading the sweep
