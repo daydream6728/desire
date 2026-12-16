@@ -77,6 +77,7 @@ An item is one open pull request or issue; most rules here are about items.
 - USER grants standing permission to push requested work and open PRs without asking. For upstream PRs see [Next repos](#next-repos).
 - Push to the existing branch while its PR is open. Otherwise open a dedicated PR on a new branch.
 - Outside memory use the assigned branch or a new one.
+- Outside MEMORY_REPO, an agent keeps its pull request a draft until it is ready for review.
 - In MEMORY_REPO use the day branch or the file’s own PR for memory, a dedicated PR for other work.
 - A PR’s `TODO.md` is its plan. Unless local rules differ, [claim a box](OPERATIONS.md#claiming-work) before work.
 - Leave live claims alone. Reclaim expired ones after 12 hours.
