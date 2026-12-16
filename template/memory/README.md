@@ -9,7 +9,12 @@ Four things do not belong here. **No line is about a single item**: that is the 
 narration — anything carrying a timestamp and an agent name — is a comment on the day PR. What
 waits on USER is an open `yours` or `waiting` issue on this repo.
 
-Last updated: never — this is the seed. Delete this line when the first turn writes a real one.
+Keep history in Git and day PR comments. Edit current facts in place, stable first and volatile last.
+
+# Who else is in these repos
+
+<!-- One line per collaborator, saying only the part that changes an agent's work. The full read is
+in OTHERS/<person>.md. -->
 
 # Collisions and forced merge order
 
@@ -20,8 +25,3 @@ as a whole. -->
 
 <!-- The ones needing a design call or a ruling, by repo. Not every open issue: the ones whose
 absence of an answer is blocking work. -->
-
-# Who else is in these repos
-
-<!-- One line per collaborator, saying only the part that changes an agent's work. The full read is
-in OTHERS/<person>.md. -->

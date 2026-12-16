@@ -40,6 +40,8 @@ Every session reads this file. Run [Daylight](#daylight) for interactive work. I
 
 A rule is formulated as if it had always been enforced. What it replaced belongs in the changelog.
 
+Order reusable context by increasing likelihood of change: stable rules first, volatile state last. Keep each rule with its exceptions. Within each band use a deterministic order, such as repository then item number. Edit in place without reshuffling unrelated material.
+
 An item is one open pull request or issue; most rules here are about items.
 
 ## Decisions reserved for USER
