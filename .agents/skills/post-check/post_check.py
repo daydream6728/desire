@@ -163,8 +163,9 @@ def footer_count(line, setup):
     """How many AGENT_FOOTERS markers `line` carries, as sweep reads them, a
     bare HTTPS URL line read as a link target."""
     line = line.strip().strip("_*")
+    bare = re.sub(r" \(\w[\w.-]*/\w[\w.:+-]*\)$", "", line).strip("_*")
     targets = FOOTER_LINK.findall(line) or re.findall(r"^https://\S+$", line)
-    return sum((line == marker) + sum(marker in t for t in targets)
+    return sum((marker in (line, bare)) + sum(marker in t for t in targets)
                for marker in setup["AGENT_FOOTERS"] if marker)
 
 
@@ -178,7 +179,7 @@ def footer(text, setup):
         f"footer: last line carries {count} AGENT_FOOTERS markers, not 1"]
     found += [f"footer: a footer also stands earlier: {line.strip()!r}"
               for line in lines[:-1] if footer_count(line, setup) and (
-                  line.strip().strip("_*") in setup["AGENT_FOOTERS"]
+                  not FOOTER_LINK.search(line)
                   or len(FOOTER_LINK.sub("", line).split()) <= 3)]
     return found
 
