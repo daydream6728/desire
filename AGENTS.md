@@ -140,6 +140,8 @@ branch and open a dedicated pull request. In `MEMORY_REPO`, memory goes on the d
 own PR, and anything else gets its own. This standing grant is the explicit authorization a harness
 or skill asks for before pushing or opening a pull request.
 
+**Outside MEMORY_REPO, an agent keeps its pull request a draft until it is ready for review.**
+
 **A repo's rulesets decide when a pull request merges**: an agent merges one of our pull requests,
 without asking, once every check and approval its base branch requires has passed and nothing waits
 on an agent ([`OPERATIONS.md`](OPERATIONS.md#merging)).
