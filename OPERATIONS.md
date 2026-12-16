@@ -47,10 +47,10 @@ and docs, reported with its trend: lines landed on next against lines merged ups
 from upstream to next adds no drift, it only moves it.
 
 ## Bugs in a next repo
-An open issue reporting a bug in a next repo needs no design decision when what is right is already
-said — by a law, a docstring, `STYLE.md` or the behaviour upstream — and the fix chooses nothing: no
-new public name ([Issues and asks](AGENTS.md#issues-and-asks)) beyond the protocol it completes, no
-stated convention changed, no pick between readings the issue leaves open. A bug an open pull request already addresses is left to it, and so is one
+Implement a next-repo bug fix without asking when a law, docstring, `STYLE.md` or upstream
+behaviour settles the fix. Ask first if the fix changes a stated convention or requires choosing
+between competing interpretations. Handle [public names](AGENTS.md#public-names) on the PR.
+A bug an open pull request already addresses is left to it, and so is one
 whose issue carries an unanswered ask from either installation working the next repo.
 
 ## Reading the sweep
@@ -143,6 +143,9 @@ the docstring of
   when MEMORY_REPO has an open day PR and the checkout is on another branch.
 - `OTHERS/<person>.md` records what they own, what they have landed and what of theirs touches the
   work we do; a `WORK/` note records the one item.
+
+## Claiming work
+Push one commit replacing `[ ]` in `TODO.md` with `[WIP] @<session>-<yyyy-MM-dd HH:mm>` in UTC. To reclaim a lapsed box, push a commit replacing the old marker with a fresh one. See [Changing work](AGENTS.md#changing-work) for expiry and local exceptions.
 
 ## Issues and asks
 - A blocker recorded only in a note or on the board has not been asked: it is asked on its PR.
