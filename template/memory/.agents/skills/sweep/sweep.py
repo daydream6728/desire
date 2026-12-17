@@ -244,7 +244,7 @@ def agent_footer(body, setup):
     script. Keep markers needed to recognise existing agent-authored posts,
     including those made from USER's handle.
 
-    A marker counts two ways and no others: as the whole final line, or inside
+    A marker counts as the whole final line (optionally with a model ID), or inside
     the HTTPS target of a Markdown link on that line — which is how a URL token
     matches the footer wrapping it. A link's *label* never counts, however
     exactly it reads: a matching label over an arbitrary destination must not
@@ -252,8 +252,9 @@ def agent_footer(body, setup):
     Markers mentioned in prose do not count either.
     """
     line = ((body or "").strip().splitlines() or [""])[-1].strip().strip("_*")
+    bare = re.sub(r" \(\w[\w.-]*/\w[\w.:+-]*\)$", "", line).strip("_*")
     targets = FOOTER_LINK.findall(line)
-    return any(line == marker or any(marker in target for target in targets)
+    return any(marker in (line, bare) or any(marker in target for target in targets)
                for marker in setup.get("AGENT_FOOTERS", []) if marker)
 
 
