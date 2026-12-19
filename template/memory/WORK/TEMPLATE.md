@@ -1,7 +1,8 @@
-# `WORK/<repo>/<number>.md`
+# `WORK/<owner>/<repo>/<number>.md`
 
-The shape of one item's note, named by the repository and the number: `WORK/discopy/489.md`. Which
-items get one, who writes it and when it is deleted are in DESIRE_REPO's `AGENTS.md`.
+The shape of one item's note, named by its repository's owner and name and its number:
+`WORK/octo/lib/489.md`. Which items get one, who writes it and when it is deleted are in
+DESIRE_REPO's `AGENTS.md`.
 
 It holds what GitHub cannot say, the five fields below and what each turn did. State, mergeable
 state, checks and line counts are read live, never copied here. Five fields with the `read` date on

@@ -84,7 +84,7 @@ class Parse(unittest.TestCase):
 class Lint(unittest.TestCase):
     """Each departure from the template is one finding."""
 
-    def lint(self, text, repo="lib", number="12"):
+    def lint(self, text, repo="org/lib", number="12"):
         return work_notes.lint_note(repo, number, text, FIELDS)
 
     def test_the_template_example_is_clean(self):
@@ -156,12 +156,15 @@ class Lint(unittest.TestCase):
     def test_lint_walks_numbered_notes_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            (root / "WORK" / "lib").mkdir(parents=True)
-            (root / "WORK" / "lib" / "12.md").write_text(GOOD)
-            (root / "WORK" / "lib" / "13.md").write_text(GOOD)
+            (root / "WORK" / "org" / "lib").mkdir(parents=True)
+            (root / "WORK" / "org" / "lib" / "12.md").write_text(GOOD)
+            (root / "WORK" / "org" / "lib" / "13.md").write_text(GOOD)
+            (root / "WORK" / "fork" / "lib").mkdir(parents=True)
+            (root / "WORK" / "fork" / "lib" / "12.md").write_text(
+                GOOD.replace("lib#12", "fork/lib#12"))
             (root / "WORK" / "TEMPLATE.md").write_text("# not a note")
             self.assertEqual(work_notes.lint(root, work_notes.TEMPLATE),
-                             ["WORK/lib/13.md: title names lib#12"])
+                             ["WORK/org/lib/13.md: title names lib#12"])
 
 
 class Touched(unittest.TestCase):
@@ -190,9 +193,11 @@ class Touched(unittest.TestCase):
         self.assertEqual(work_notes.touched_finding(item(1), text, "2026-09-02"),
                          "no log line dated 2026-09-02 or later")
 
-    def test_note_path_uses_the_repository_name(self):
+    def test_note_path_uses_the_owner_and_the_name(self):
         self.assertEqual(work_notes.note_path(pathlib.Path("/m"), "org/lib", 7),
-                         pathlib.Path("/m/WORK/lib/7.md"))
+                         pathlib.Path("/m/WORK/org/lib/7.md"))
+        self.assertNotEqual(work_notes.note_path(pathlib.Path("/m"), "fork/lib", 7),
+                            work_notes.note_path(pathlib.Path("/m"), "org/lib", 7))
 
     def test_the_day_pr_is_not_an_item(self):
         self.assertTrue(work_notes.day_pr(
@@ -209,8 +214,8 @@ class Touched(unittest.TestCase):
     def run_touched(self, search):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            (root / "WORK" / "lib").mkdir(parents=True)
-            (root / "WORK" / "lib" / "3.md").write_text(
+            (root / "WORK" / "org" / "lib").mkdir(parents=True)
+            (root / "WORK" / "org" / "lib" / "3.md").write_text(
                 GOOD.replace("lib#12", "lib#3"))
             out = io.StringIO()
             with mock.patch.object(work_notes, "search", search), \
@@ -237,7 +242,7 @@ class Touched(unittest.TestCase):
                     }.get(repo, [])
         code, out = self.run_touched(search)
         self.assertEqual(code, 1)
-        self.assertIn("org/lib#4: no note (WORK/lib/4.md)", out)
+        self.assertIn("org/lib#4: no note (WORK/org/lib/4.md)", out)
         self.assertNotIn("org/lib#3:", out)
         self.assertIn("- org/lib#3 (a title): ", out)
         self.assertNotIn("someone/memory#9", out)
